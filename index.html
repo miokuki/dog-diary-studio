@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="狗狗日记配套的时间线海报生成器。本地读取收藏夹 JSON，编辑模板并导出 PNG 长图。" />
+  <meta name="theme-color" content="#f4f0e9" />
+  <title>Dog Diary Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="panel controls" aria-label="海报设置">
+      <header class="brand">
+        <div>
+          <p class="eyebrow">Dog Diary Studio</p>
+          <h1>狗狗日记时间线海报</h1>
+        </div>
+        <span class="badge">v1.0.0</span>
+      </header>
+
+      <section class="control-section" aria-labelledby="importHeading">
+        <h2 class="section-heading" id="importHeading">导入</h2>
+        <div class="drop-zone" id="dropZone">
+          <input id="fileInput" type="file" accept="application/json,.json" />
+          <div class="drop-mark">JSON</div>
+          <div>
+            <strong>导入狗狗日记收藏夹</strong>
+            <p>选择“导出此收藏夹”得到的 JSON，文件只在当前浏览器中读取。</p>
+          </div>
+        </div>
+        <div class="status" id="status">还没有导入文件。</div>
+      </section>
+
+      <section class="control-section" aria-labelledby="contentHeading">
+        <h2 class="section-heading" id="contentHeading">内容</h2>
+        <div class="field">
+          <label for="posterTitle">标题</label>
+          <input id="posterTitle" type="text" value="狗狗日记" />
+        </div>
+
+        <div class="field">
+          <label for="posterSubtitle">副标题</label>
+          <input id="posterSubtitle" type="text" value="Timeline Archive" />
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="leftAvatar">左侧头像</label>
+            <input id="leftAvatar" type="file" accept="image/*" />
+          </div>
+
+          <div class="field">
+            <label for="rightAvatar">右侧头像</label>
+            <input id="rightAvatar" type="file" accept="image/*" />
+          </div>
+        </div>
+      </section>
+
+      <section class="control-section" aria-labelledby="styleHeading">
+        <h2 class="section-heading" id="styleHeading">样式</h2>
+        <div class="field">
+          <label for="templateSelect">模板</label>
+          <select id="templateSelect">
+            <option value="default">Archive Folder</option>
+            <option value="story-magazine">Story Magazine</option>
+            <option value="profile-blog">Profile Blog</option>
+          </select>
+        </div>
+
+        <div class="template-options" id="storyMagazineOptions" hidden>
+          <div class="template-options-head">
+            <div>
+              <strong>Story Magazine 专属设置</strong>
+              <p>留空时，Collection 会自动使用导入收藏夹名称。</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="magazineCollectionLabel">Collection 名称</label>
+            <input id="magazineCollectionLabel" type="text" placeholder="例如：狗狗日记 / Vol.01" maxlength="36" />
+          </div>
+        </div>
+
+        <div class="template-options" id="profileBlogOptions" hidden>
+          <div class="template-options-head">
+            <div>
+              <strong>Profile Blog 专属设置</strong>
+              <p>未上传时会使用主题色生成默认横幅。</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bannerImage">Banner 图片</label>
+            <div class="file-action-row">
+              <input id="bannerImage" type="file" accept="image/*" />
+              <button id="clearBanner" type="button" class="quiet-button">清除</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="posterWidth">图片宽度</label>
+            <select id="posterWidth">
+              <option value="1080">1080 px</option>
+              <option value="1440">1440 px</option>
+              <option value="900">900 px</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="accentColor">主题色</label>
+            <input id="accentColor" type="color" value="#b84646" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="range-label">
+            <label for="fontScale">字体大小</label>
+            <output id="fontScaleValue" for="fontScale">100%</output>
+          </div>
+          <input id="fontScale" type="range" min="85" max="120" value="100" />
+        </div>
+      </section>
+
+      <section class="control-section" aria-labelledby="displayHeading">
+        <h2 class="section-heading" id="displayHeading">显示</h2>
+        <div class="toggles">
+          <label><input id="showFloor" type="checkbox" checked /> 楼层</label>
+          <label><input id="showChat" type="checkbox" checked /> 聊天名</label>
+          <label><input id="showCharacter" type="checkbox" checked /> 角色名</label>
+          <label><input id="showNote" type="checkbox" checked /> 备注</label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="renderButton" type="button">刷新预览</button>
+        <button id="downloadButton" type="button" class="primary">导出 PNG</button>
+      </div>
+
+      <p class="privacy-note">仅支持狗狗日记单个收藏夹 JSON；只读取已加入时间线的收藏。</p>
+    </section>
+
+    <section class="panel preview-shell" aria-label="海报预览">
+      <div class="preview-top">
+        <div>
+          <p class="eyebrow">Preview</p>
+          <h2 id="previewTitle">等待导入时间线</h2>
+        </div>
+        <span id="nodeCount">0 个节点</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="posterCanvas" width="1080" height="1350"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
