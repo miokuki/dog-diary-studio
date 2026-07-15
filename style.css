@@ -22,7 +22,7 @@ body {
     radial-gradient(circle at 18% 10%, rgba(184, 70, 70, .08), transparent 28%),
     var(--bg);
   color: var(--ink);
-  font-family: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 .app {

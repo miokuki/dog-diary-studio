@@ -1,11 +1,11 @@
 const FONT_REGISTRY = Object.freeze({
   'system-ui': {
-    label: '系统默认',
-    css: '"Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+    label: '内置无衬线',
+    css: '"Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif',
   },
   serif: {
-    label: '阅读衬线',
-    css: '"Noto Serif SC", "Songti SC", "SimSun", serif',
+    label: '内置阅读衬线',
+    css: '"Noto Serif SC Variable", "Songti SC", "SimSun", serif',
   },
   mono: {
     label: '等宽字体',
@@ -1968,7 +1968,59 @@ function drawPoster() {
   els.downloadButton.disabled = !state.timelineItems.length;
 }
 
-function renderPoster() {
+let renderGeneration = 0;
+
+function posterFontSample() {
+  const textParts = [
+    '狗狗日记时间线档案杂志故事收藏角色聊天楼层备注年月日',
+    'DOG DIARY STUDIO ARCHIVE FOLDER STORY MAGAZINE PROFILE BLOG',
+    els.posterTitle.value,
+    els.posterSubtitle.value,
+    els.magazineCollectionLabel.value,
+    state.folder?.name,
+  ];
+
+  for (const item of state.timelineItems) {
+    textParts.push(
+      item?.timeline?.title,
+      item?.note,
+      item?.contentPreview,
+      item?.content,
+      item?.characterName,
+      item?.chatName,
+    );
+  }
+
+  return [...new Set(textParts.filter(Boolean).join(''))].join('');
+}
+
+async function preparePosterFonts() {
+  if (!document.fonts?.load) return;
+  const sample = posterFontSample();
+  const template = TEMPLATE_REGISTRY[els.templateSelect.value] || TEMPLATE_REGISTRY.default;
+  const fontKeys = new Set(Object.values(template.typography));
+  const fontLoads = [];
+
+  if (fontKeys.has('system-ui')) {
+    fontLoads.push(
+      document.fonts.load('400 16px "Noto Sans SC Variable"', sample),
+      document.fonts.load('700 16px "Noto Sans SC Variable"', sample),
+    );
+  }
+  if (fontKeys.has('serif')) {
+    fontLoads.push(
+      document.fonts.load('400 16px "Noto Serif SC Variable"', sample),
+      document.fonts.load('700 16px "Noto Serif SC Variable"', sample),
+    );
+  }
+
+  await Promise.allSettled(fontLoads);
+}
+
+async function renderPoster() {
+  const generation = ++renderGeneration;
+  await preparePosterFonts();
+  if (generation !== renderGeneration) return;
   window.requestAnimationFrame(drawPoster);
 }
 
@@ -1979,11 +2031,13 @@ function updateTemplateControls() {
   els.storyMagazineOptions.hidden = !isStoryMagazine;
 }
 
-function downloadPoster() {
+async function downloadPoster() {
   if (!state.timelineItems.length) {
     setStatus('还没有可导出的时间线节点。', 'error');
     return;
   }
+  await preparePosterFonts();
+  drawPoster();
   const link = document.createElement('a');
   link.download = `${escapeFileName(state.folder?.name || 'dog-diary-timeline')}.png`;
   link.href = els.canvas.toDataURL('image/png');

@@ -41,6 +41,7 @@
 - 分别显示或隐藏楼层、聊天名、角色名和备注。
 - 为 Story Magazine 设置简短的 Collection 名称。
 - 实时预览并导出 PNG 长图。
+- 内置 Noto Sans SC 与 Noto Serif SC 网页字体，统一 Windows、iOS 与安卓的海报排版。
 
 ## 数据兼容
 
@@ -52,6 +53,10 @@
 
 Dog Diary Studio 是纯前端网页工具。用户选择的收藏夹 JSON、头像和 Banner 只在本地浏览器中处理，不会上传到服务器。
 
+## 字体授权
+
+项目内置的 Noto Sans SC 与 Noto Serif SC 使用 SIL Open Font License 1.1。许可证原文保存在 `assets/fonts` 目录中。
+
 ## 当前版本
 
-`v1.0.0`
+`v1.0.1`
